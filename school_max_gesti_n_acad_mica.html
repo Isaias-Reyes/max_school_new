@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SCHOOL MAX — Gestión Académica</title>
+
+  <!-- Tipografías institucionales: Playfair Display (serif elegante) y Plus Jakarta Sans / Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS para diseño responsivo y utilidades -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              DEFAULT: '#0a3629',
+              hover: '#07271e',
+              light: '#e8f1ee',
+              soft: '#f1f7f5'
+            },
+            surface: '#f8fafc'
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- =========================================================================
+       HOJA DE ESTILOS (CSS LÓGICO PERSONALIZADO)
+       ========================================================================= -->
+  <style>
+    :root {
+      --color-forest: #0a3629;
+      --color-forest-hover: #07271e;
+      --color-bg: #f8fafc;
+      --color-border: #e2e8f0;
+      --color-text-main: #0f172a;
+      --color-text-muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--color-bg);
+      color: var(--color-text-main);
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Animaciones suaves de transición entre vistas */
+    .view-transition {
+      animation: fadeSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Tarjetas de cursos con microinteracción refinada */
+    .course-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .course-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(10, 54, 41, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+      border-color: #cbd5e1;
+    }
+
+    /* Scrollbar limpio y discreto */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Utilidad para ocultar secciones */
+    .hidden-view {
+      display: none !important;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
+</head>
+<body class="bg-[#f8fafc] min-h-screen text-slate-900">
+
+  <!-- =========================================================================
+       CONTENEDOR DE NOTIFICACIONES TOAST (Reemplazo elegante de alert())
+       ========================================================================= -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 pointer-events-none"></div>
+
+  <!-- =========================================================================
+       VISTA 1: LANDING PAGE / PÁGINA PRINCIPAL DE INICIO (SCHOOL MAX)
+       ========================================================================= -->
+  <section id="landing-view" class="min-h-screen flex flex-col bg-[#f8fafc] view-transition">
+    
+    <!-- Navbar Superior Blanca -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200/80">
+      <div class="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+        
+        <!-- Logo Izquierdo -->
+        <a href="#top" class="flex items-center gap-3 shrink-0 group">
+          <div class="w-9 h-9 rounded-lg bg-slate-50 border border-slate-200/80 flex items-center justify-center shadow-2xs group-hover:border-[#0a3629]/30 transition-colors">
+            <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M32 6L12 14V30C12 43.5 20.5 55.2 32 59C43.5 55.2 52 43.5 52 30V14L32 6Z" fill="#0f294a" stroke="#d4af37" stroke-width="3"/>
+              <path d="M32 18L20 23.5L32 29L44 23.5L32 18Z" fill="#eab308"/>
+              <path d="M22 39.5C25.5 38.2 29.2 38.8 32 40.8C34.8 38.8 38.5 38.2 42 39.5V46.5C38.5 45.2 34.8 45.8 32 47.8C29.2 45.8 25.5 45.2 22 46.5V39.5Z" fill="#ffffff"/>
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <div class="font-serif text-[15px] font-bold text-[#0a3629] tracking-wide">
+              SCHOOL MAX
+            </div>
+            <div class="text-[11px] text-slate-500 font-medium">
+              Gestión Académica
+            </div>
+          </div>
+        </a>
+
+        <!-- Enlaces Centrados -->
+        <nav class="hidden md:flex items-center gap-8 text-xs font-semibold text-slate-600">
+          <a href="#modulos" class="hover:text-[#0a3629] transition-colors">Módulos</a>
+          <a href="#instituciones" class="hover:text-[#0a3629] transition-colors">Instituciones</a>
+          <a href="#acceso" class="hover:text-[#0a3629] transition-colors">Acceso</a>
+        </nav>
+
+        <!-- Derecha: Píldora Período + Botón Iniciar Sesión -->
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50/90 border border-blue-100 text-blue-700 text-[11px] font-semibold">
+            <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span>Período: 1P - 2026</span>
+          </div>
+
+          <button
+            type="button"
+            data-go-login
+            class="inline-flex items-center gap-2 px-4 py-2 bg-[#0a3629] hover:bg-[#07271e] active:scale-[0.99] text-white text-xs font-semibold rounded-lg shadow-xs transition-all cursor-pointer"
+          >
+            <span>Iniciar sesión</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sección Hero (2 columnas) -->
+    <section id="top" class="bg-gradient-to-b from-[#f1f6f9] via-[#f4f8fa] to-[#f8fafc] border-b border-slate-200/70 py-14 sm:py-20">
+      <div class="max-w-6xl mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        
+        <!-- Columna Izquierda -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-[11px] font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>Servidor Institucional Activo · Período 1P - 2026</span>
+          </div>
+
+          <h1 class="font-serif text-3xl sm:text-4xl lg:text-[42px] font-bold text-[#0a3629] leading-[1.15] tracking-tight">
+            Gestión académica clara para toda tu institución
+          </h1>
+
+          <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed max-w-xl">
+            Centraliza matrículas, oferta de cursos, registro de notas, boletines y reportes escolares en una plataforma ágil diseñada para rectores, docentes y familias.
+          </p>
+
+          <!-- Botones CTA principales -->
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              type="button"
+              data-go-login
+              class="inline-flex items-center gap-2 px-5 py-3 bg-[#0a3629] hover:bg-[#07271e] active:scale-[0.99] text-white text-xs sm:text-sm font-semibold rounded-lg shadow-sm transition-all cursor-pointer"
+            >
+              <span>Ingresar al portal</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </button>
+
+            <a
+              href="#modulos"
+              class="inline-flex items-center justify-center px-5 py-3 bg-white hover:bg-slate-50 border border-slate-200/90 text-slate-700 text-xs sm:text-sm font-semibold rounded-lg shadow-2xs transition-all"
+            >
+              Explorar módulos
+            </a>
+          </div>
+
+          <!-- Línea inferior de garantías -->
+          <div class="pt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-[11px] font-medium text-slate-500">
+            <button type="button" data-go-login class="inline-flex items-center gap-1.5 hover:text-[#0a3629] transition-colors cursor-pointer">
+              <svg class="w-3.5 h-3.5 text-[#0a3629]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+              <span>Acceso institucional con Google</span>
+            </button>
+
+            <span class="inline-flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              <span>Cursos y notas protegidos por sesión</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Tarjeta blanca redondeada con fotografía realista -->
+        <div class="lg:col-span-6">
+          <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/80 shadow-[0_12px_35px_rgb(15,23,42,0.06)]">
+            <div class="relative overflow-hidden rounded-xl aspect-[16/10] bg-slate-100">
+              <img
+                src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1200&q=80"
+                alt="Docentes y coordinadores escolares revisando planificación académica en computadora portátil"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x500/e8f1ee/0a3629?text=SCHOOL+MAX+Gestión+Académica';"
+                class="w-full h-full object-cover"
+              />
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Sección Plataforma Integral (id="modulos") -->
+    <section id="modulos" class="py-16 sm:py-20 bg-white border-b border-slate-200/70">
+      <div class="max-w-6xl mx-auto px-4 sm:px-8">
+        
+        <!-- Encabezado de sección -->
+        <div class="max-w-2xl mb-10">
+          <span class="block text-[11px] font-bold tracking-wider uppercase text-slate-500 mb-2">
+            PLATAFORMA INTEGRAL
+          </span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-[#0a3629] leading-tight">
+            Todo el ciclo escolar en un solo sistema
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-2.5 leading-relaxed">
+            Cada módulo responde a las tareas diarias de coordinación académica, con la misma estructura clara de la navegación principal.
+          </p>
+        </div>
+
+        <!-- Cuadrícula 3x2 de tarjetas blancas -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          
+          <!-- Módulo 1: Usuarios y Perfiles -->
+          <article data-landing-module="Usuarios" class="course-card bg-white rounded-2xl border border-slate-200/90 p-6 cursor-pointer">
+            <div class="w-10 h-10 rounded-xl bg-[#f1f7f5] border border-[#e2eee9] text-[#0a3629] flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+            </div>
+            <h3 class="font-serif text-[17px] font-bold text-slate-900">Usuarios y Perfiles</h3>
+            <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+              Control de acceso por rol para directivos, docentes, estudiantes y personal administrativo.
+            </p>
+          </article>
+
+          <!-- Módulo 2: Matrículas -->
+          <article data-landing-module="Matrículas" class="course-card bg-white rounded-2xl border border-slate-200/90 p-6 cursor-pointer">
+            <div class="w-10 h-10 rounded-xl bg-[#f1f7f5] border border-[#e2eee9] text-[#0a3629] flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+              </svg>
+            </div>
+            <h3 class="font-serif text-[17px] font-bold text-slate-900">Matrículas</h3>
+            <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+              Registro ordenado de estudiantes por grado, grupo y período lectivo sin duplicidad de datos.
+            </p>
+          </article>
+
+          <!-- Módulo 3: Cursos y Asignaturas -->
+          <article data-landing-module="Cursos" class="course-card bg-white rounded-2xl border border-slate-200/90 p-6 cursor-pointer">
+            <div class="w-10 h-10 rounded-xl bg-[#f1f7f5] border border-[#e2eee9] text-[#0a3629] flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+              </svg>
+            </div>
+            <h3 class="font-serif text-[17px] font-bold text-slate-900">Cursos y Asignaturas</h3>
+            <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+              Organiza materias, docentes asignados, salones e intensidad horaria semanal por grupo.
+            </p>
+          </article>
+
+          <!-- Módulo 4: Notas y Evaluaciones -->
+          <article data-landing-module="Notas" class="course-card bg-white rounded-2xl border border-slate-200/90 p-6 cursor-pointer">
+            <div class="w-10 h-10 rounded-xl bg-[#f1f7f5] border border-[#e2eee9] text-[#0a3629] flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <h3 class="font-serif text-[17px] font-bold text-slate-900">Notas y Evaluaciones</h3>
+            <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+              Carga rápida de calificaciones parciales y definitivas con cálculo automático de promedios.
+            </p>
+          </article>
+
+          <!-- Módulo 5: Boletines Académicos -->
+          <article data-landing-module="Boletines" class="course-card bg-white rounded-2xl border border-slate-200/90 p-6 cursor-pointer">
+            <div class="w-10 h-10 rounded-xl bg-[#f1f7f5] border border-[#e2eee9] text-[#0a3629] flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+              </svg>
+            </div>
+            <h3 class="font-serif text-[17px] font-bold text-slate-900">Boletines Académicos</h3>
+            <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+              Emisión estructurada de boletines por período con observaciones docentes y firma institucional.
+            </p>
+          </article>
+
+          <!-- Módulo 6: Reportes y Configuración -->
+          <article data-landing-module="Reportes" class="course-card bg-white rounded-2xl border border-slate-200/90 p-6 cursor-pointer">
+            <div class="w-10 h-10 rounded-xl bg-[#f1f7f5] border border-[#e2eee9] text-[#0a3629] flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <h3 class="font-serif text-[17px] font-bold text-slate-900">Reportes y Configuración</h3>
+            <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+              Consolidados estadísticos por curso y ajuste flexible de calendarios y escalas de evaluación.
+            </p>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección Pensado para Colegios (id="instituciones") -->
+    <section id="instituciones" class="py-16 sm:py-20 bg-[#f8fafc] border-b border-slate-200/70">
+      <div class="max-w-6xl mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        
+        <!-- Izquierda -->
+        <div class="lg:col-span-5 space-y-3">
+          <span class="block text-[11px] font-bold tracking-wider uppercase text-slate-500">
+            PENSADO PARA COLEGIOS
+          </span>
+          <h2 class="font-serif text-2xl sm:text-[28px] font-bold text-[#0a3629] leading-tight">
+            Coordinación diaria sin hojas de cálculo dispersas
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 leading-relaxed pt-1">
+            Desde la apertura del período hasta la entrega de boletines, toda la comunidad educativa trabaja sobre información actualizada al instante.
+          </p>
+        </div>
+
+        <!-- Derecha: 3 tarjetas métricas horizontales -->
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs">
+            <div class="font-serif text-xl sm:text-2xl font-bold text-[#0a3629]">
+              1P - 2026
+            </div>
+            <div class="text-xs text-slate-500 font-medium mt-1.5">
+              Período lectivo activo
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs">
+            <div class="font-serif text-xl sm:text-2xl font-bold text-[#0a3629]">
+              6 módulos
+            </div>
+            <div class="text-xs text-slate-500 font-medium mt-1.5">
+              Gestión académica integrada
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs">
+            <div class="font-serif text-xl sm:text-2xl font-bold text-[#0a3629]">
+              99.9%
+            </div>
+            <div class="text-xs text-slate-500 font-medium mt-1.5">
+              Disponibilidad del servidor
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Footer Institucional (id="acceso") -->
+    <footer id="acceso" class="bg-white py-8">
+      <div class="max-w-6xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5 text-xs text-slate-500">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>© SCHOOL MAX 2026 · Plataforma de Gestión Académica</span>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <button
+            type="button"
+            data-go-login
+            class="inline-flex items-center gap-2 px-4 py-2 bg-[#0a3629] hover:bg-[#07271e] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+          >
+            <span>Iniciar sesión en el portal</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </section>
+
+  <!-- =========================================================================
+       VISTA 2: MÓDULO DE INICIO DE SESIÓN (SCHOOL MAX — Iniciar Sesión)
+       ========================================================================= -->
+  <section id="login-view" class="hidden-view min-h-screen flex flex-col justify-between bg-[#f8fafc] px-4 py-6 sm:px-8 view-transition">
+    <!-- Enlace superior izquierdo -->
+    <header class="w-full max-w-6xl mx-auto pt-1">
+      <button type="button" id="btn-back-home" class="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-600 hover:text-[#0a3629] transition-colors py-1.5 px-2 rounded-lg hover:bg-slate-200/50 cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        <span>Volver al inicio</span>
+      </button>
+    </header>
+
+    <!-- Tarjeta blanca centrada -->
+    <main class="w-full max-w-[410px] mx-auto my-auto py-6">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-[0_8px_30px_rgb(0,0,0,0.04)] px-7 py-8 sm:px-9 sm:py-9">
+        
+        <!-- Escudo institucional azul marino y dorado con birrete y libro -->
+        <div class="flex flex-col items-center text-center mb-6">
+          <div class="w-14 h-14 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center mb-3.5 shadow-xs">
+            <svg class="w-10 h-10" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Contorno del escudo azul marino y borde dorado -->
+              <path d="M32 6L12 14V30C12 43.5 20.5 55.2 32 59C43.5 55.2 52 43.5 52 30V14L32 6Z" fill="#0f294a" stroke="#d4af37" stroke-width="2.5"/>
+              <path d="M32 10L16 16.5V29.8C16 40.8 22.8 50.5 32 54C41.2 50.5 48 40.8 48 29.8V16.5L32 10Z" stroke="#f3d06b" stroke-width="1" stroke-opacity="0.6"/>
+              <!-- Birrete académico dorado -->
+              <path d="M32 18L20 23.5L32 29L44 23.5L32 18Z" fill="#eab308"/>
+              <path d="M25 26.2V31.5C25 33.5 28.1 35 32 35C35.9 35 39 33.5 39 31.5V26.2" fill="#ca8a04"/>
+              <path d="M42 24.5V31" stroke="#fde047" stroke-width="1.5" stroke-linecap="round"/>
+              <!-- Libro abierto blanco y dorado -->
+              <path d="M22 39.5C25.5 38.2 29.2 38.8 32 40.8C34.8 38.8 38.5 38.2 42 39.5V46.5C38.5 45.2 34.8 45.8 32 47.8C29.2 45.8 25.5 45.2 22 46.5V39.5Z" fill="#ffffff"/>
+              <line x1="32" y1="40.8" x2="32" y2="47.8" stroke="#0f294a" stroke-width="1.2"/>
+            </svg>
+          </div>
+
+          <h1 class="font-serif text-[23px] font-bold tracking-wide text-[#0a3629] leading-tight">
+            SCHOOL MAX
+          </h1>
+          <p class="text-xs text-slate-500 mt-1 font-medium">
+            Inicia sesión para continuar
+          </p>
+        </div>
+
+        <!-- Formulario de autenticación -->
+        <form id="login-form" class="space-y-4" novalidate>
+          <!-- Campo Usuario -->
+          <div>
+            <label for="login-user" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Usuario
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+              </span>
+              <input
+                type="text"
+                id="login-user"
+                name="user"
+                autocomplete="username"
+                placeholder="Escribe tu usuario o correo"
+                class="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm bg-white border border-slate-300 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-3 focus:ring-blue-500/15 transition-all"
+              />
+            </div>
+          </div>
+
+          <!-- Campo Contraseña -->
+          <div>
+            <label for="login-pass" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Contraseña
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              </span>
+              <input
+                type="password"
+                id="login-pass"
+                name="password"
+                autocomplete="current-password"
+                value="12345678"
+                placeholder="••••••••"
+                class="w-full pl-10 pr-10 py-2.5 text-xs sm:text-sm bg-slate-50/70 border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-blue-500 focus:ring-3 focus:ring-blue-500/15 transition-all"
+              />
+              <!-- Botón funcional de ojo para mostrar/ocultar contraseña -->
+              <button
+                type="button"
+                id="toggle-password"
+                aria-label="Mostrar u ocultar contraseña"
+                class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
+              >
+                <svg id="eye-icon-open" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <svg id="eye-icon-closed" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Fila Recordarme y ¿Olvidaste tu contraseña? -->
+          <div class="flex items-center justify-between pt-0.5">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                id="remember-me"
+                checked
+                class="w-3.5 h-3.5 rounded border-slate-300 text-[#0a3629] focus:ring-[#0a3629] accent-[#0a3629]"
+              />
+              <span class="text-xs font-medium text-slate-600">Recordarme</span>
+            </label>
+            <button type="button" id="btn-forgot-password" class="text-[11px] font-semibold text-blue-600 hover:text-blue-700 hover:underline">
+              ¿Olvidaste tu contraseña?
+            </button>
+          </div>
+
+          <!-- Botón principal verde bosque oscuro -->
+          <button
+            type="submit"
+            class="w-full py-2.5 px-4 bg-[#0a3629] hover:bg-[#07271e] active:scale-[0.99] text-white font-semibold text-xs tracking-wider uppercase rounded-lg shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
+          >
+            <span>INICIAR SESIÓN</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </button>
+        </form>
+
+        <!-- Separador -->
+        <div class="relative my-5">
+          <div class="absolute inset-0 flex items-center">
+            <div class="w-full border-t border-slate-200"></div>
+          </div>
+          <div class="relative flex justify-center text-[11px]">
+            <span class="px-3 bg-white text-slate-400 font-medium">o continúa con</span>
+          </div>
+        </div>
+
+        <!-- Botón blanco Continuar con Google -->
+        <button
+          type="button"
+          id="btn-google-login"
+          class="w-full py-2.5 px-4 bg-white hover:bg-slate-50 active:scale-[0.99] border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 flex items-center justify-center gap-2.5 transition-all cursor-pointer shadow-2xs"
+        >
+          <!-- Icono G institucional -->
+          <svg class="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9" class="text-blue-500" />
+            <path d="M12 8v4l3 2" stroke-linecap="round" class="hidden"/>
+            <path d="M15.5 12H12v2.5h2.2c-.4 1.2-1.4 2-2.7 2-1.7 0-3-1.3-3-3s1.3-3 3-3c.8 0 1.5.3 2 .8l1.7-1.7C14.2 8.6 13.2 8 12 8c-2.8 0-5 2.2-5 5s2.2 5 5 5c2.6 0 4.8-1.9 4.8-4.8 0-.4-.1-.8-.3-1.2z" fill="#2563eb" stroke="none"/>
+          </svg>
+          <span>Continuar con Google</span>
+        </button>
+
+        <!-- Pie de tarjeta -->
+        <div class="mt-6 pt-4 border-t border-slate-100 text-center space-y-1.5">
+          <div class="inline-flex items-center justify-center gap-1.5 text-[11px] font-medium text-emerald-700">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>Servidor Institucional Activo</span>
+          </div>
+          <p class="text-[10px] text-slate-400">
+            © SCHOOL MAX 2026 · Plataforma de Gestión Académica
+          </p>
+          <p class="text-[11px] text-slate-500 pt-0.5">
+            ¿No tienes cuenta?
+            <button type="button" id="btn-create-account" class="text-blue-600 font-semibold hover:underline">
+              Crear una
+            </button>
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <!-- Espaciador inferior equilibrado -->
+    <div class="h-4"></div>
+  </section>
+
+  <!-- =========================================================================
+       VISTA 2: MÓDULO DE CURSOS Y ASIGNATURAS (SCHOOL MAX — Cursos y Asignaturas)
+       ========================================================================= -->
+  <section id="dashboard-view" class="hidden-view min-h-screen flex bg-[#f8fafc] view-transition">
+    
+    <!-- Overlay móvil para cerrar barra lateral -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden backdrop-blur-xs"></div>
+
+    <!-- BARRA LATERAL IZQUIERDA FIJA (240px) -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-[240px] shrink-0 bg-white border-r border-slate-200/90 flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0">
+      
+      <!-- Parte superior: Logo + Navegación -->
+      <div class="p-4 overflow-y-auto">
+        <!-- Encabezado institucional -->
+        <div class="flex items-center gap-3 px-2 py-2 mb-5">
+          <div class="w-9 h-9 rounded-lg bg-slate-50 border border-slate-200/80 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M32 6L12 14V30C12 43.5 20.5 55.2 32 59C43.5 55.2 52 43.5 52 30V14L32 6Z" fill="#0f294a" stroke="#d4af37" stroke-width="3"/>
+              <path d="M32 18L20 23.5L32 29L44 23.5L32 18Z" fill="#eab308"/>
+              <path d="M22 39.5C25.5 38.2 29.2 38.8 32 40.8C34.8 38.8 38.5 38.2 42 39.5V46.5C38.5 45.2 34.8 45.8 32 47.8C29.2 45.8 25.5 45.2 22 46.5V39.5Z" fill="#ffffff"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="font-serif text-sm font-bold text-[#0a3629] tracking-wide leading-tight truncate">
+              SCHOOL MAX
+            </div>
+            <div class="text-[11px] text-slate-500 font-medium truncate">
+              Gestión Académica
+            </div>
+          </div>
+        </div>
+
+        <!-- Etiqueta NAVEGACIÓN -->
+        <div class="px-3 mb-2">
+          <span class="text-[10px] font-bold tracking-wider uppercase text-slate-400">
+            NAVEGACIÓN
+          </span>
+        </div>
+
+        <!-- Lista de módulos -->
+        <nav id="sidebar-nav" class="space-y-1">
+          <button type="button" data-module="Inicio" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+            <span>Inicio</span>
+          </button>
+
+          <button type="button" data-module="Usuarios" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <span>Usuarios</span>
+          </button>
+
+          <button type="button" data-module="Matrículas" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+            </svg>
+            <span>Matrículas</span>
+          </button>
+
+          <!-- Ítem Activo: Cursos -->
+          <button type="button" data-module="Cursos" class="nav-item active w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-semibold bg-[#0a3629] text-white shadow-xs transition-colors cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            <span>Cursos</span>
+          </button>
+
+          <button type="button" data-module="Notas" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>Notas</span>
+          </button>
+
+          <button type="button" data-module="Boletines" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+            <span>Boletines</span>
+          </button>
+
+          <button type="button" data-module="Reportes" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>Reportes</span>
+          </button>
+
+          <button type="button" data-module="Configuración" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+            </svg>
+            <span>Configuración</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Parte inferior de la barra lateral: Cerrar sesión y pie -->
+      <div class="p-4 border-t border-slate-100 space-y-3">
+        <button
+          type="button"
+          id="btn-logout"
+          class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>Cerrar sesión</span>
+        </button>
+
+        <div class="flex items-center justify-between px-3 text-[10px] font-medium text-slate-400">
+          <span>School Max 2026</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL DERECHA -->
+    <div class="flex-1 flex flex-col min-w-0">
+      
+      <!-- BARRA SUPERIOR (HEADER) -->
+      <header class="sticky top-0 z-20 h-16 bg-white border-b border-slate-200/80 px-4 sm:px-7 flex items-center justify-between gap-4">
+        
+        <!-- Botón menú móvil + Buscador -->
+        <div class="flex items-center gap-3 flex-1 max-w-md">
+          <button
+            type="button"
+            id="btn-mobile-menu"
+            aria-label="Abrir menú"
+            class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
+          <!-- Buscador funcional con atajo ⌘K -->
+          <div class="relative flex-1">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </span>
+            <input
+              type="text"
+              id="search-courses-input"
+              placeholder="Buscar estudiantes, cursos o registros..."
+              class="w-full pl-9 pr-12 py-2 text-xs bg-slate-50 border border-slate-200/90 rounded-lg text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#0a3629]/40 focus:ring-2 focus:ring-[#0a3629]/10 transition-all"
+            />
+            <kbd class="hidden sm:inline-flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 bg-white border border-slate-200 rounded">
+              ⌘K
+            </kbd>
+          </div>
+        </div>
+
+        <!-- Elementos derechos: Periodo, Campana y Perfil de usuario -->
+        <div class="flex items-center gap-3 sm:gap-4 shrink-0">
+          <!-- Píldora Periodo -->
+          <div class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50/80 border border-blue-100 text-blue-700 text-[11px] font-semibold">
+            <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span>Periodo: 1P - 2026</span>
+          </div>
+
+          <!-- Icono de notificaciones -->
+          <button
+            type="button"
+            id="btn-notifications"
+            aria-label="Notificaciones"
+            class="relative p-2 rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
+            <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          </button>
+
+          <!-- Perfil de usuario -->
+          <div class="flex items-center gap-2.5 pl-1 border-l border-slate-200/80">
+            <div id="user-avatar-initials" class="w-8 h-8 rounded-full bg-[#0a3629] text-white text-xs font-bold flex items-center justify-center shrink-0">
+              CA
+            </div>
+            <div class="hidden sm:block leading-tight">
+              <div id="user-display-name" class="text-[11px] font-bold text-slate-800 uppercase tracking-tight">
+                CAMILA ANDREA ROA NARVAEZ
+              </div>
+              <div class="text-[10px] text-slate-500 font-medium">
+                User
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ÁREA DE CONTENIDO PRINCIPAL -->
+      <main class="flex-1 p-5 sm:p-8 max-w-7xl w-full mx-auto">
+        
+        <!-- VISTA DE CURSOS Y ASIGNATURAS -->
+        <div id="courses-module-content">
+          <!-- Encabezado de sección y botón Nuevo Curso -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7">
+            <div>
+              <h1 class="font-serif text-2xl sm:text-[26px] font-bold text-[#0a3629] tracking-tight uppercase">
+                CURSOS Y ASIGNATURAS
+              </h1>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                Gestiona la oferta académica del periodo 2026.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              id="btn-new-course"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#0a3629] hover:bg-[#07271e] active:scale-[0.99] text-white text-xs font-semibold rounded-lg shadow-xs transition-all cursor-pointer self-start sm:self-auto"
+            >
+              <span class="w-4 h-4 rounded-full border border-white/60 flex items-center justify-center text-[11px] leading-none font-bold">+</span>
+              <span>Nuevo Curso</span>
+            </button>
+          </div>
+
+          <!-- Cuadrícula de 3 columnas con tarjetas de cursos -->
+          <div id="courses-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            <!-- Las tarjetas se renderizan dinámicamente desde app.js -->
+          </div>
+
+          <!-- Estado vacío cuando no hay coincidencias de búsqueda -->
+          <div id="empty-search-state" class="hidden bg-white rounded-2xl border border-slate-200/80 p-10 text-center my-4">
+            <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+            <h3 class="text-sm font-bold text-slate-800">No se encontraron cursos</h3>
+            <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+              Intenta buscar con otro nombre de asignatura, docente, grado o salón de clases.
+            </p>
+            <button type="button" id="btn-clear-search" class="mt-4 px-4 py-2 text-xs font-semibold text-[#0a3629] bg-[#e8f1ee] hover:bg-[#d8e8e2] rounded-lg transition-colors cursor-pointer">
+              Limpiar filtro de búsqueda
+            </button>
+          </div>
+        </div>
+
+        <!-- VISTA SECUNDARIA PARA OTROS MÓDULOS DE NAVEGACIÓN (Elegante y funcional) -->
+        <div id="placeholder-module-content" class="hidden">
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-8 sm:p-12 text-center max-w-xl mx-auto mt-6 shadow-2xs">
+            <div class="w-14 h-14 rounded-2xl bg-[#e8f1ee] text-[#0a3629] flex items-center justify-center mx-auto mb-4">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+              </svg>
+            </div>
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200/80 text-[11px] font-semibold mb-2">
+              Módulo en desarrollo · Periodo 2026
+            </span>
+            <h2 id="placeholder-module-title" class="font-serif text-2xl font-bold text-[#0a3629]">
+              Módulo Académico
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-2 leading-relaxed">
+              Esta sección forma parte de la arquitectura integral de <strong>SCHOOL MAX</strong>. Actualmente tienes habilitado y funcional el módulo de <strong>Cursos y Asignaturas</strong>.
+            </p>
+            <button
+              type="button"
+              id="btn-return-courses"
+              class="mt-6 inline-flex items-center gap-2 px-5 py-2.5 bg-[#0a3629] hover:bg-[#07271e] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+            >
+              <span>Volver a Cursos y Asignaturas</span>
+            </button>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       MODAL: CREAR / EDITAR CURSO (100% FUNCIONAL CON LOCALSTORAGE)
+       ========================================================================= -->
+  <div id="course-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden view-transition">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 id="modal-course-title" class="font-serif text-lg font-bold text-[#0a3629]">
+            Nuevo Curso
+          </h3>
+          <p class="text-[11px] text-slate-500">
+            Completa los datos de la asignatura para el periodo 2026.
+          </p>
+        </div>
+        <button type="button" id="btn-close-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="course-form" class="p-6 space-y-4">
+        <input type="hidden" id="course-id" />
+
+        <div>
+          <label for="course-name" class="block text-xs font-semibold text-slate-700 mb-1">
+            Nombre del curso *
+          </label>
+          <input
+            type="text"
+            id="course-name"
+            required
+            placeholder="Ej. Física Mecánica"
+            class="w-full px-3.5 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#0a3629] focus:ring-2 focus:ring-[#0a3629]/15"
+          />
+        </div>
+
+        <div>
+          <label for="course-subtitle" class="block text-xs font-semibold text-slate-700 mb-1">
+            Subtítulo / Grado y Grupo *
+          </label>
+          <input
+            type="text"
+            id="course-subtitle"
+            required
+            placeholder="Ej. Física - 11° - B"
+            class="w-full px-3.5 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#0a3629] focus:ring-2 focus:ring-[#0a3629]/15"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="course-teacher" class="block text-xs font-semibold text-slate-700 mb-1">
+              Docente asignado *
+            </label>
+            <input
+              type="text"
+              id="course-teacher"
+              required
+              placeholder="Ej. Laura Quintero"
+              class="w-full px-3.5 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#0a3629] focus:ring-2 focus:ring-[#0a3629]/15"
+            />
+          </div>
+
+          <div>
+            <label for="course-room" class="block text-xs font-semibold text-slate-700 mb-1">
+              Salón / Espacio *
+            </label>
+            <input
+              type="text"
+              id="course-room"
+              required
+              placeholder="Ej. Lab-204"
+              class="w-full px-3.5 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#0a3629] focus:ring-2 focus:ring-[#0a3629]/15"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="course-hours" class="block text-xs font-semibold text-slate-700 mb-1">
+              Intensidad (horas/semana) *
+            </label>
+            <input
+              type="number"
+              id="course-hours"
+              min="1"
+              max="20"
+              value="3"
+              required
+              class="w-full px-3.5 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#0a3629] focus:ring-2 focus:ring-[#0a3629]/15"
+            />
+          </div>
+
+          <div>
+            <label for="course-status" class="block text-xs font-semibold text-slate-700 mb-1">
+              Estado
+            </label>
+            <select
+              id="course-status"
+              class="w-full px-3.5 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-[#0a3629] focus:ring-2 focus:ring-[#0a3629]/15"
+            >
+              <option value="Activo">Activo</option>
+              <option value="Inactivo">Inactivo</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+          <button
+            type="button"
+            id="btn-delete-course"
+            class="hidden px-3.5 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+          >
+            Eliminar curso
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button
+              type="button"
+              id="btn-cancel-modal"
+              class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              class="px-4 py-2 bg-[#0a3629] hover:bg-[#07271e] text-white text-xs font-semibold rounded-lg shadow-xs transition-colors cursor-pointer"
+            >
+              Guardar Curso
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: RECUPERACIÓN DE CONTRASEÑA / CREAR CUENTA (INSTITUTIONAL INFO)
+       ========================================================================= -->
+  <div id="info-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-sm p-6 text-center view-transition">
+      <div class="w-11 h-11 rounded-xl bg-[#e8f1ee] text-[#0a3629] flex items-center justify-center mx-auto mb-3">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <h3 id="info-modal-title" class="font-serif text-lg font-bold text-[#0a3629]">
+        Soporte Institucional
+      </h3>
+      <p id="info-modal-body" class="text-xs text-slate-500 mt-2 leading-relaxed">
+        Para restablecer credenciales o solicitar acceso, comunícate con coordinación académica o ingresa con tu cuenta institucional.
+      </p>
+      <button
+        type="button"
+        id="btn-close-info-modal"
+        class="mt-5 w-full py-2.5 bg-[#0a3629] hover:bg-[#07271e] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+      >
+        Entendido
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       LÓGICA DE APLICACIÓN (JAVASCRIPT MODULAR Y DOCUMENTADO)
+       ========================================================================= -->
+  <script>
+    /**
+     * Arquitectura lógica de SCHOOL MAX (Gestión Académica)
+     * Separada en:
+     * 1. Estado y Datos Iniciales (State & Default Seed)
+     * 2. Persistencia en localStorage (StorageService)
+     * 3. Renderizado de UI y Componentes (UIRenderer)
+     * 4. Controladores de Eventos (AuthController, CoursesController, NavigationController)
+     */
+
+    (function () {
+      'use strict';
+
+      // -----------------------------------------------------------------------
+      // 1. DATOS PRECARGADOS EXACTOS SEGÚN EL MOCKUP DE STITCH
+      // -----------------------------------------------------------------------
+      const STORAGE_KEYS = {
+        COURSES: 'schoolmax_2026_courses',
+        SESSION: 'schoolmax_2026_session'
+      };
+
+      const INITIAL_COURSES = [
+        {
+          id: 'crs-1',
+          name: 'Inglés A2',
+          subtitle: 'Inglés - 11° - A',
+          teacher: 'Laura Quintero',
+          room: 'D-102',
+          hours: 3,
+          status: 'Activo'
+        },
+        {
+          id: 'crs-2',
+          name: 'Educación Física',
+          subtitle: 'Educación Física - 8° - A',
+          teacher: 'Carlos Ruiz',
+          room: 'Coliseo',
+          hours: 2,
+          status: 'Activo'
+        },
+        {
+          id: 'crs-3',
+          name: 'Matemáticas Básicas',
+          subtitle: 'Matemáticas - 6° - A',
+          teacher: 'Juan Burbano',
+          room: 'A-201',
+          hours: 5,
+          status: 'Activo'
+        },
+        {
+          id: 'crs-4',
+          name: 'Lenguaje y Comunicación',
+          subtitle: 'Lenguaje - 9° - B',
+          teacher: 'Clara Mendoza',
+          room: 'B-105',
+          hours: 4,
+          status: 'Activo'
+        },
+        {
+          id: 'crs-5',
+          name: 'Ciencias Naturales',
+          subtitle: 'Ciencias Naturales - 10° - 1',
+          teacher: 'Juan Burbano',
+          room: 'C-301',
+          hours: 4,
+          status: 'Activo'
+        }
+      ];
+
+      // Estado reactivo en memoria
+      const AppState = {
+        courses: [],
+        searchQuery: '',
+        activeModule: 'Cursos',
+        user: {
+          fullName: 'CAMILA ANDREA ROA NARVAEZ',
+          initials: 'CA',
+          role: 'User'
+        }
+      };
+
+      // -----------------------------------------------------------------------
+      // 2. SERVICIO DE PERSISTENCIA (localStorage)
+      // -----------------------------------------------------------------------
+      const StorageService = {
+        loadCourses() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEYS.COURSES);
+            if (!raw) {
+              this.saveCourses(INITIAL_COURSES);
+              return [...INITIAL_COURSES];
+            }
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed) && parsed.length > 0 ? parsed : [...INITIAL_COURSES];
+          } catch (error) {
+            console.error('Error leyendo cursos de localStorage:', error);
+            return [...INITIAL_COURSES];
+          }
+        },
+
+        saveCourses(courses) {
+          try {
+            localStorage.setItem(STORAGE_KEYS.COURSES, JSON.stringify(courses));
+          } catch (error) {
+            console.error('Error guardando cursos en localStorage:', error);
+          }
+        },
+
+        getSession() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEYS.SESSION);
+            return raw ? JSON.parse(raw) : null;
+          } catch (error) {
+            return null;
+          }
+        },
+
+        setSession(userData) {
+          try {
+            localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(userData));
+          } catch (error) {
+            console.error('Error guardando sesión:', error);
+          }
+        },
+
+        clearSession() {
+          try {
+            localStorage.removeItem(STORAGE_KEYS.SESSION);
+          } catch (error) {
+            console.error('Error limpiando sesión:', error);
+          }
+        }
+      };
+
+      // -----------------------------------------------------------------------
+      // 3. UTILIDADES DE INTERFAZ Y NOTIFICACIONES TOAST
+      // -----------------------------------------------------------------------
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+
+        const toast = document.createElement('div');
+        const bgClass =
+          type === 'error'
+            ? 'bg-red-600 text-white'
+            : type === 'info'
+            ? 'bg-slate-800 text-white'
+            : 'bg-[#0a3629] text-white';
+
+        toast.className = `${bgClass} pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2.5 view-transition max-w-xs`;
+        toast.innerHTML = `
+          <span class="w-2 h-2 rounded-full ${type === 'error' ? 'bg-red-200' : 'bg-emerald-400'} shrink-0"></span>
+          <span>${message}</span>
+        `;
+
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(6px)';
+          toast.style.transition = 'all 0.25s ease';
+          setTimeout(() => toast.remove(), 260);
+        }, 3000);
+      }
+
+      // Escapar HTML para prevenir inyecciones al renderizar datos de usuario
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      // -----------------------------------------------------------------------
+      // 4. RENDERIZADO DE TARJETAS DE CURSOS Y FILTRADO
+      // -----------------------------------------------------------------------
+      function renderCourses() {
+        const grid = document.getElementById('courses-grid');
+        const emptyState = document.getElementById('empty-search-state');
+        if (!grid || !emptyState) return;
+
+        const query = AppState.searchQuery.trim().toLowerCase();
+        const filtered = AppState.courses.filter((course) => {
+          if (!query) return true;
+          return (
+            course.name.toLowerCase().includes(query) ||
+            course.subtitle.toLowerCase().includes(query) ||
+            course.teacher.toLowerCase().includes(query) ||
+            course.room.toLowerCase().includes(query) ||
+            course.status.toLowerCase().includes(query)
+          );
+        });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+
+        grid.innerHTML = filtered
+          .map((course) => {
+            const isActive = course.status === 'Activo';
+            const badgeClasses = isActive
+              ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80 hover:bg-emerald-100'
+              : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200';
+
+            return `
+              <article
+                data-course-id="${escapeHTML(course.id)}"
+                title="Haz clic para editar o gestionar este curso"
+                class="course-card bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 cursor-pointer flex flex-col justify-between shadow-[0_2px_10px_rgba(15,23,42,0.02)]"
+              >
+                <div>
+                  <!-- Cabecera de la tarjeta: Icono de libro abierto + Píldora de estado -->
+                  <div class="flex items-start justify-between gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-xl bg-[#f1f7f5] border border-[#e2eee9] text-[#0a3629] flex items-center justify-center shrink-0">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                      </svg>
+                    </div>
+
+                    <button
+                      type="button"
+                      data-action="toggle-status"
+                      data-course-id="${escapeHTML(course.id)}"
+                      title="Cambiar estado Activo / Inactivo"
+                      class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${badgeClasses}"
+                    >
+                      ${escapeHTML(course.status)}
+                    </button>
+                  </div>
+
+                  <!-- Título del curso en serif elegante y subtítulo -->
+                  <h2 class="font-serif text-[17px] font-bold text-slate-900 leading-snug">
+                    ${escapeHTML(course.name)}
+                  </h2>
+                  <p class="text-xs text-slate-500 mt-0.5 font-medium">
+                    ${escapeHTML(course.subtitle)}
+                  </p>
+                </div>
+
+                <!-- Metadatos inferiores: Docente, Salón y Horas/semana -->
+                <div class="mt-4 pt-3.5 border-t border-slate-100 space-y-2 text-xs text-slate-600">
+                  <div class="flex items-center gap-2.5">
+                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                    <span class="truncate">${escapeHTML(course.teacher)}</span>
+                  </div>
+
+                  <div class="flex items-center gap-2.5">
+                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                    </svg>
+                    <span class="truncate">${escapeHTML(course.room)}</span>
+                  </div>
+
+                  <div class="flex items-center gap-2.5">
+                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>${escapeHTML(course.hours)} horas/semana</span>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+      }
+
+      // -----------------------------------------------------------------------
+      // 5. CONTROLADOR DE VISTAS Y AUTENTICACIÓN
+      // -----------------------------------------------------------------------
+      function showOnlyView(viewId) {
+        ['landing-view', 'login-view', 'dashboard-view'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          if (id === viewId) {
+            el.classList.remove('hidden-view');
+          } else {
+            el.classList.add('hidden-view');
+          }
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function switchToLanding() {
+        showOnlyView('landing-view');
+      }
+
+      function switchToLogin(targetModule = 'Cursos') {
+        AppState.activeModule = targetModule;
+        showOnlyView('login-view');
+      }
+
+      function switchToDashboard(userInput) {
+        // Personalizar nombre si el usuario escribió uno distinto, o mantener Camila Andrea Roa Narvaez
+        if (userInput && userInput.trim() !== '') {
+          const clean = userInput.trim();
+          if (clean.toLowerCase().includes('camila')) {
+            AppState.user.fullName = 'CAMILA ANDREA ROA NARVAEZ';
+            AppState.user.initials = 'CA';
+          } else {
+            const baseName = clean.includes('@') ? clean.split('@')[0].replace(/[._-]/g, ' ') : clean;
+            AppState.user.fullName = baseName.toUpperCase();
+            const parts = baseName.trim().split(/\s+/);
+            AppState.user.initials =
+              parts.length >= 2
+                ? (parts[0][0] + parts[1][0]).toUpperCase()
+                : baseName.slice(0, 2).toUpperCase();
+          }
+        } else {
+          AppState.user.fullName = 'CAMILA ANDREA ROA NARVAEZ';
+          AppState.user.initials = 'CA';
+        }
+
+        document.getElementById('user-display-name').textContent = AppState.user.fullName;
+        document.getElementById('user-avatar-initials').textContent = AppState.user.initials;
+
+        StorageService.setSession(AppState.user);
+
+        showOnlyView('dashboard-view');
+        renderCourses();
+      }
+
+      function initLandingController() {
+        // Todos los botones "Iniciar sesión" / "Ingresar al portal" llevan literalmente a la vista de Inicio de Sesión
+        document.querySelectorAll('[data-go-login]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            switchToLogin('Cursos');
+          });
+        });
+
+        // Tarjetas de módulos en la Landing Page
+        document.querySelectorAll('[data-landing-module]').forEach((card) => {
+          card.addEventListener('click', () => {
+            const modName = card.getAttribute('data-landing-module') || 'Cursos';
+            const existingSession = StorageService.getSession();
+
+            if (existingSession && existingSession.fullName) {
+              AppState.activeModule = modName;
+              switchToDashboard(existingSession.fullName);
+              const navTarget = document.querySelector(`.nav-item[data-module="${modName}"]`);
+              if (navTarget) navTarget.click();
+            } else {
+              switchToLogin(modName);
+              showToast(`Inicia sesión para acceder al módulo de ${modName}.`, 'info');
+            }
+          });
+        });
+      }
+
+      function initAuthController() {
+        const loginForm = document.getElementById('login-form');
+        const userInput = document.getElementById('login-user');
+        const passInput = document.getElementById('login-pass');
+        const togglePassBtn = document.getElementById('toggle-password');
+        const eyeOpen = document.getElementById('eye-icon-open');
+        const eyeClosed = document.getElementById('eye-icon-closed');
+        const googleBtn = document.getElementById('btn-google-login');
+        const logoutBtn = document.getElementById('btn-logout');
+        const forgotBtn = document.getElementById('btn-forgot-password');
+        const createAccBtn = document.getElementById('btn-create-account');
+        const backHomeBtn = document.getElementById('btn-back-home');
+
+        // Mostrar / Ocultar contraseña
+        togglePassBtn.addEventListener('click', () => {
+          const isPassword = passInput.type === 'password';
+          passInput.type = isPassword ? 'text' : 'password';
+          eyeOpen.classList.toggle('hidden', isPassword);
+          eyeClosed.classList.toggle('hidden', !isPassword);
+        });
+
+        // Envío de formulario Iniciar Sesión
+        loginForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const userVal = userInput.value.trim();
+          const passVal = passInput.value.trim();
+
+          if (!passVal) {
+            showToast('Por favor ingresa tu contraseña para continuar.', 'error');
+            passInput.focus();
+            return;
+          }
+
+          const desiredModule = AppState.activeModule || 'Cursos';
+          switchToDashboard(userVal);
+          const navTarget = document.querySelector(`.nav-item[data-module="${desiredModule}"]`);
+          if (navTarget) navTarget.click();
+          showToast(`Bienvenido(a) a SCHOOL MAX, ${AppState.user.fullName}`);
+        });
+
+        // Acceso rápido con Google
+        googleBtn.addEventListener('click', () => {
+          const desiredModule = AppState.activeModule || 'Cursos';
+          switchToDashboard('Camila Andrea Roa Narvaez');
+          const navTarget = document.querySelector(`.nav-item[data-module="${desiredModule}"]`);
+          if (navTarget) navTarget.click();
+          showToast('Sesión iniciada con cuenta institucional Google.');
+        });
+
+        // Cerrar sesión -> limpia sesión y regresa a la Landing Page principal
+        logoutBtn.addEventListener('click', () => {
+          StorageService.clearSession();
+          switchToLanding();
+          showToast('Has cerrado sesión correctamente.', 'info');
+        });
+
+        // Modales informativos de soporte
+        const infoModal = document.getElementById('info-modal');
+        const infoTitle = document.getElementById('info-modal-title');
+        const infoBody = document.getElementById('info-modal-body');
+
+        forgotBtn.addEventListener('click', () => {
+          infoTitle.textContent = 'Recuperación de Contraseña';
+          infoBody.textContent =
+            'Se enviará un enlace de recuperación a tu correo institucional registrado o puedes ingresar con la clave de prueba precargada.';
+          infoModal.classList.remove('hidden');
+          infoModal.classList.add('flex');
+        });
+
+        createAccBtn.addEventListener('click', () => {
+          infoTitle.textContent = 'Registro Institucional';
+          infoBody.textContent =
+            'Las cuentas de docentes y coordinadores son habilitadas por la Secretaría Académica de SCHOOL MAX 2026.';
+          infoModal.classList.remove('hidden');
+          infoModal.classList.add('flex');
+        });
+
+        // Volver al inicio -> regresa a la Landing Page
+        backHomeBtn.addEventListener('click', () => {
+          switchToLanding();
+        });
+
+        document.getElementById('btn-close-info-modal').addEventListener('click', () => {
+          infoModal.classList.add('hidden');
+          infoModal.classList.remove('flex');
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // 6. CONTROLADOR DEL MÓDULO DE CURSOS (CRUD + BÚSQUEDA + ESTADO)
+      // -----------------------------------------------------------------------
+      function initCoursesController() {
+        const searchInput = document.getElementById('search-courses-input');
+        const clearSearchBtn = document.getElementById('btn-clear-search');
+        const newCourseBtn = document.getElementById('btn-new-course');
+        const coursesGrid = document.getElementById('courses-grid');
+
+        const modal = document.getElementById('course-modal');
+        const modalTitle = document.getElementById('modal-course-title');
+        const courseForm = document.getElementById('course-form');
+        const deleteBtn = document.getElementById('btn-delete-course');
+
+        // Búsqueda en tiempo real
+        searchInput.addEventListener('input', (e) => {
+          AppState.searchQuery = e.target.value;
+          renderCourses();
+        });
+
+        // Atajo de teclado ⌘K / Ctrl+K para enfocar buscador
+        document.addEventListener('keydown', (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+            const dashboardVisible = !document
+              .getElementById('dashboard-view')
+              .classList.contains('hidden-view');
+            if (dashboardVisible) {
+              e.preventDefault();
+              searchInput.focus();
+            }
+          }
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+          AppState.searchQuery = '';
+          searchInput.value = '';
+          renderCourses();
+        });
+
+        // Abrir modal para crear curso
+        function openCourseModal(courseToEdit = null) {
+          courseForm.reset();
+          if (courseToEdit) {
+            modalTitle.textContent = 'Editar Curso';
+            document.getElementById('course-id').value = courseToEdit.id;
+            document.getElementById('course-name').value = courseToEdit.name;
+            document.getElementById('course-subtitle').value = courseToEdit.subtitle;
+            document.getElementById('course-teacher').value = courseToEdit.teacher;
+            document.getElementById('course-room').value = courseToEdit.room;
+            document.getElementById('course-hours').value = courseToEdit.hours;
+            document.getElementById('course-status').value = courseToEdit.status;
+            deleteBtn.classList.remove('hidden');
+          } else {
+            modalTitle.textContent = 'Nuevo Curso';
+            document.getElementById('course-id').value = '';
+            document.getElementById('course-hours').value = 3;
+            document.getElementById('course-status').value = 'Activo';
+            deleteBtn.classList.add('hidden');
+          }
+
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+          document.getElementById('course-name').focus();
+        }
+
+        function closeCourseModal() {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+
+        newCourseBtn.addEventListener('click', () => openCourseModal(null));
+        document.getElementById('btn-close-modal').addEventListener('click', closeCourseModal);
+        document.getElementById('btn-cancel-modal').addEventListener('click', closeCourseModal);
+
+        // Guardar curso nuevo o editado
+        courseForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const id = document.getElementById('course-id').value;
+          const name = document.getElementById('course-name').value.trim();
+          const subtitle = document.getElementById('course-subtitle').value.trim();
+          const teacher = document.getElementById('course-teacher').value.trim();
+          const room = document.getElementById('course-room').value.trim();
+          const hours = parseInt(document.getElementById('course-hours').value, 10) || 2;
+          const status = document.getElementById('course-status').value;
+
+          if (!name || !subtitle || !teacher || !room) {
+            showToast('Completa todos los campos obligatorios.', 'error');
+            return;
+          }
+
+          if (id) {
+            // Actualizar existente
+            const idx = AppState.courses.findIndex((c) => c.id === id);
+            if (idx !== -1) {
+              AppState.courses[idx] = { id, name, subtitle, teacher, room, hours, status };
+              showToast(`Curso "${name}" actualizado correctamente.`);
+            }
+          } else {
+            // Crear nuevo
+            const newCourse = {
+              id: 'crs-' + Date.now(),
+              name,
+              subtitle,
+              teacher,
+              room,
+              hours,
+              status
+            };
+            AppState.courses.push(newCourse);
+            showToast(`Curso "${name}" creado y añadido a la oferta académica.`);
+          }
+
+          StorageService.saveCourses(AppState.courses);
+          renderCourses();
+          closeCourseModal();
+        });
+
+        // Eliminar curso
+        deleteBtn.addEventListener('click', () => {
+          const id = document.getElementById('course-id').value;
+          if (!id) return;
+          const target = AppState.courses.find((c) => c.id === id);
+          AppState.courses = AppState.courses.filter((c) => c.id !== id);
+          StorageService.saveCourses(AppState.courses);
+          renderCourses();
+          closeCourseModal();
+          showToast(`Curso "${target ? target.name : ''}" eliminado.`, 'info');
+        });
+
+        // Delegación de eventos en la cuadrícula de tarjetas
+        coursesGrid.addEventListener('click', (e) => {
+          // 1. Clic en píldora de estado (Activo / Inactivo)
+          const statusBtn = e.target.closest('[data-action="toggle-status"]');
+          if (statusBtn) {
+            e.stopPropagation();
+            const courseId = statusBtn.getAttribute('data-course-id');
+            const course = AppState.courses.find((c) => c.id === courseId);
+            if (course) {
+              course.status = course.status === 'Activo' ? 'Inactivo' : 'Activo';
+              StorageService.saveCourses(AppState.courses);
+              renderCourses();
+              showToast(`Estado de "${course.name}" cambiado a ${course.status}.`);
+            }
+            return;
+          }
+
+          // 2. Clic en la tarjeta para editar/gestionar
+          const card = e.target.closest('article[data-course-id]');
+          if (card) {
+            const courseId = card.getAttribute('data-course-id');
+            const course = AppState.courses.find((c) => c.id === courseId);
+            if (course) {
+              openCourseModal(course);
+            }
+          }
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // 7. CONTROLADOR DE NAVEGACIÓN LATERAL Y MENÚ RESPONSIVO
+      // -----------------------------------------------------------------------
+      function initNavigationController() {
+        const navItems = document.querySelectorAll('.nav-item');
+        const coursesModule = document.getElementById('courses-module-content');
+        const placeholderModule = document.getElementById('placeholder-module-content');
+        const placeholderTitle = document.getElementById('placeholder-module-title');
+        const returnCoursesBtn = document.getElementById('btn-return-courses');
+
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        const mobileMenuBtn = document.getElementById('btn-mobile-menu');
+        const notificationsBtn = document.getElementById('btn-notifications');
+
+        function closeMobileSidebar() {
+          sidebar.classList.add('-translate-x-full');
+          overlay.classList.add('hidden');
+        }
+
+        function openMobileSidebar() {
+          sidebar.classList.remove('-translate-x-full');
+          overlay.classList.remove('hidden');
+        }
+
+        mobileMenuBtn.addEventListener('click', openMobileSidebar);
+        overlay.addEventListener('click', closeMobileSidebar);
+
+        function activateModule(moduleName) {
+          AppState.activeModule = moduleName;
+
+          navItems.forEach((btn) => {
+            const isTarget = btn.getAttribute('data-module') === moduleName;
+            if (isTarget) {
+              btn.classList.add('bg-[#0a3629]', 'text-white', 'font-semibold', 'shadow-xs');
+              btn.classList.remove('text-slate-600', 'hover:bg-slate-100', 'font-medium');
+            } else {
+              btn.classList.remove('bg-[#0a3629]', 'text-white', 'font-semibold', 'shadow-xs');
+              btn.classList.add('text-slate-600', 'hover:bg-slate-100', 'font-medium');
+            }
+          });
+
+          if (moduleName === 'Cursos') {
+            placeholderModule.classList.add('hidden');
+            coursesModule.classList.remove('hidden');
+          } else {
+            coursesModule.classList.add('hidden');
+            placeholderModule.classList.remove('hidden');
+            placeholderTitle.textContent = `Módulo de ${moduleName}`;
+          }
+
+          closeMobileSidebar();
+        }
+
+        navItems.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const mod = btn.getAttribute('data-module');
+            activateModule(mod);
+          });
+        });
+
+        returnCoursesBtn.addEventListener('click', () => activateModule('Cursos'));
+
+        notificationsBtn.addEventListener('click', () => {
+          showToast('Periodo académico 1P - 2026 activo. Sin alertas pendientes.', 'info');
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // 8. INICIALIZACIÓN GLOBAL AL CARGAR EL DOCUMENTO
+      // -----------------------------------------------------------------------
+      window.addEventListener('DOMContentLoaded', () => {
+        AppState.courses = StorageService.loadCourses();
+
+        initLandingController();
+        initAuthController();
+        initCoursesController();
+        initNavigationController();
+
+        // Iniciar siempre en la Landing Page principal para seguir el flujo natural:
+        // Landing Page -> Iniciar Sesión -> Panel de Módulos (Cursos y Asignaturas)
+        switchToLanding();
+      });
+    })();
+  </script>
+</body>
+</html>
